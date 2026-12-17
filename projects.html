@@ -6,19 +6,24 @@
     <title>Projects - Ethan Liu</title>
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
     <link rel="stylesheet" href="/assets/css/styles.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-    <!-- Animated Background Particles -->
-    <canvas id="particles-canvas"></canvas>
+    <!-- Starfield -->
+    <canvas id="particles-canvas" aria-hidden="true"></canvas>
+    <canvas id="solar-canvas" aria-hidden="true"></canvas>
 
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
         <div class="nav-container">
             <a href="/" class="nav-logo">
-                <div class="logo-icon">
-                    <i class="fas fa-code"></i>
+                <div class="logo-icon" aria-hidden="true">
+                    <span class="quasar-glow"></span>
+                    <span class="quasar-jet"></span>
+                    <span class="quasar-disk-clip quasar-disk-back"><span class="quasar-disk"></span></span>
+                    <span class="quasar-core"></span>
+                    <span class="quasar-disk-clip quasar-disk-front"><span class="quasar-disk"></span></span>
                 </div>
                 <span class="logo-text">Ethan Liu</span>
             </a>
@@ -43,9 +48,6 @@
                     <i class="fas fa-gamepad"></i>
                     <span>Games</span>
                 </a>
-                <button id="dark-mode-toggle" class="nav-link dark-mode-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
-                    <i id="dark-mode-icon" class="fas fa-moon"></i>
-                </button>
             </div>
             <button class="nav-mobile-toggle" id="nav-mobile-toggle" aria-label="Toggle menu" aria-expanded="false">
                 <span></span>
@@ -63,7 +65,7 @@
                 <h2 class="section-title">
                     <span class="title-line"></span>
                     <span class="title-text">
-                        <i class="fas fa-project-diagram"></i>
+                        <i class="fas fa-rocket"></i>
                         Projects
                     </span>
                     <span class="title-line"></span>
@@ -248,8 +250,8 @@
         <div class="container">
             <div class="footer-content">
                 <p class="footer-text">
-                    &copy; 2025 Ethan Liu. Built with 
-                    <span class="heart-icon"><i class="fas fa-heart"></i></span> 
+                    &copy; 2026 Ethan Liu. Built with 
+                    <span class="heart-icon"><i class="fas fa-star"></i></span> 
                     and modern web technologies.
                 </p>
             </div>
