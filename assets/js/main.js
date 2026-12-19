@@ -127,6 +127,14 @@ class SolarSystem {
         this.focusTarget = 0;
         this.sunTime = 0;
         this.hintDismissed = false;
+        this.beltImages = [];
+        this.beltSpecs = [
+            { image: 0, nx: 0.18, ny: 0.36, scale: 0.16, phase: 0.4, drift: 0.32 },
+            { image: 1, nx: 0.24, ny: 0.5, scale: 0.09, phase: 1.3, drift: 0.22 },
+            { image: 2, nx: 0.16, ny: 0.62, scale: 0.13, phase: 2.2, drift: 0.28 },
+            { image: 0, nx: 0.23, ny: 0.74, scale: 0.07, phase: 3.4, drift: 0.18 },
+            { image: 1, nx: 0.19, ny: 0.84, scale: 0.1, phase: 4.6, drift: 0.25 }
+        ];
         this.width = 0;
         this.height = 0;
         this.dpr = 1;
@@ -403,6 +411,20 @@ class SolarSystem {
             if (this.reducedMotion) this.draw();
         };
         sun.src = '/assets/img/sun.jpg';
+        this.loadBelt();
+    }
+
+    loadBelt() {
+        const files = ['asteroid-a.png', 'asteroid-b.png', 'asteroid-c.png'];
+        this.beltImages = files.map(() => null);
+        files.forEach((file, index) => {
+            const image = new Image();
+            image.onload = () => {
+                this.beltImages[index] = image;
+                if (this.reducedMotion) this.draw();
+            };
+            image.src = `/assets/img/${file}`;
+        });
     }
 
     resize() {
@@ -503,6 +525,18 @@ class SolarSystem {
         document.body.appendChild(hit);
         this.hint = hint;
         this.hit = hit;
+
+        if (!document.getElementById('defense')) return;
+        const belt = document.createElement('button');
+        belt.type = 'button';
+        belt.className = 'belt-hit';
+        belt.hidden = true;
+        belt.setAttribute('aria-label', 'Play the asteroid defense game');
+        belt.addEventListener('click', () => {
+            if (window.defense) window.defense.open();
+        });
+        document.body.appendChild(belt);
+        this.beltHit = belt;
     }
 
     toggleFocus() {
@@ -533,6 +567,78 @@ class SolarSystem {
         if (this.hintLabel) this.hintLabel.textContent = 'click on me';
         this.hint.style.left = `${layout.hintX}px`;
         this.hint.style.top = `${Math.max(72, layout.hintY)}px`;
+        this.updateBelt(layout);
+    }
+
+    beltRocks(layout) {
+        const w = this.width;
+        const h = this.height;
+        const narrow = w < 820;
+        const reach = Math.min(w, h);
+        const motion = this.reducedMotion ? 0 : this.sunTime;
+        const rocks = this.beltSpecs.map((rock) => {
+            const size = rock.scale * reach * (narrow ? 0.85 : 1);
+            const x = rock.nx * w + Math.sin(motion * rock.drift + rock.phase) * (narrow ? 4 : 10);
+            const y = rock.ny * h + Math.cos(motion * rock.drift * 0.7 + rock.phase) * 6 - this.scrollY * 0.35;
+            return { image: this.beltImages[rock.image], x, y, size, spin: rock.phase + motion * 0.05 };
+        }).filter((rock) => rock.image);
+        const name = document.querySelector('.name-highlight');
+        if (name && name.firstChild && rocks.length) {
+            const range = document.createRange();
+            range.selectNodeContents(name.firstChild);
+            const rect = range.getBoundingClientRect();
+            if (rect.width > 0 && rect.bottom > 0 && rect.top < h) {
+                const limit = rect.left - 16;
+                const right = Math.max(...rocks.map((rock) => rock.x + rock.size / 2));
+                const left = Math.min(...rocks.map((rock) => rock.x - rock.size / 2));
+                const overflow = right - limit;
+                if (overflow > 0) {
+                    const room = Math.max(limit - 8, 1);
+                    const span = Math.max(right - left, 1);
+                    const fit = span > room ? room / span : 1;
+                    rocks.forEach((rock) => {
+                        rock.x = limit - (right - rock.x) * fit;
+                        rock.size *= fit;
+                    });
+                }
+            }
+        }
+        return rocks;
+    }
+
+    updateBelt(layout) {
+        if (!this.beltHit) return;
+        const rocks = this.beltRocks(layout);
+        const visible = layout.fade > 0.35 && this.focusT < 0.15 && rocks.length;
+        this.beltHit.hidden = !visible;
+        if (!visible) return;
+        const pad = 8;
+        const left = Math.min(...rocks.map((rock) => rock.x - rock.size / 2)) - pad;
+        const top = Math.min(...rocks.map((rock) => rock.y - rock.size / 2)) - pad;
+        const right = Math.max(...rocks.map((rock) => rock.x + rock.size / 2)) + pad;
+        const bottom = Math.max(...rocks.map((rock) => rock.y + rock.size / 2)) + pad;
+        this.beltHit.style.left = `${left}px`;
+        this.beltHit.style.top = `${top}px`;
+        this.beltHit.style.width = `${right - left}px`;
+        this.beltHit.style.height = `${bottom - top}px`;
+    }
+
+    drawBelt(layout) {
+        const rocks = this.beltRocks(layout);
+        if (!rocks.length) return;
+        const fade = layout.fade * (1 - Math.min(this.focusT, 1));
+        if (fade <= 0.02) return;
+        const ctx = this.viewCtx;
+        ctx.save();
+        ctx.globalAlpha = fade;
+        rocks.forEach((rock) => {
+            ctx.save();
+            ctx.translate(rock.x, rock.y);
+            if (!this.reducedMotion) ctx.rotate(rock.spin);
+            ctx.drawImage(rock.image, -rock.size / 2, -rock.size / 2, rock.size, rock.size);
+            ctx.restore();
+        });
+        ctx.restore();
     }
 
     draw() {
@@ -566,6 +672,8 @@ class SolarSystem {
         this.viewCtx.setTransform(1, 0, 0, 1, 0, 0);
         this.viewCtx.clearRect(0, 0, this.view.width, this.view.height);
         this.viewCtx.drawImage(this.glCanvas, 0, 0);
+        this.viewCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        this.drawBelt(layout);
         this.updateHint(layout);
     }
 

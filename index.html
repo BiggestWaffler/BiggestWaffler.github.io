@@ -421,6 +421,31 @@
         </div>
     </footer>
 
+    <div id="defense" aria-hidden="true" inert>
+        <canvas id="defense-field" aria-hidden="true"></canvas>
+        <header class="defense-hud">
+            <button type="button" id="defense-back" class="defense-button">Back</button>
+            <div class="defense-readout">
+                <span id="defense-score">Score 0</span>
+                <span class="defense-health" aria-label="Station health">
+                    <span id="defense-health-fill"></span>
+                </span>
+            </div>
+        </header>
+        <div id="defense-guide" class="defense-card">
+            <h2>Defend the station</h2>
+            <p>Click to fire. The shot flies out from the station and destroys the first asteroid it reaches.</p>
+            <p>If an asteroid hits the station, you lose health.</p>
+            <button type="button" id="defense-start" class="defense-button">Start</button>
+        </div>
+        <div id="defense-over" class="defense-card" hidden>
+            <h2>Station lost</h2>
+            <p id="defense-final">Score 0</p>
+            <button type="button" id="defense-again" class="defense-button">Play again</button>
+        </div>
+    </div>
+
     <script src="/assets/js/main.js"></script>
+    <script src="/assets/js/defense.js"></script>
 </body>
 </html>
